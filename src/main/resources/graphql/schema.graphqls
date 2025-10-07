@@ -1,0 +1,88 @@
+# GraphQL Schema for Branch Management System - Read Only
+
+type Query {
+    # Get branch information by ID
+    # Only returns the fields requested by the client
+    branchInfo(id: ID!): Branch
+    
+    # Search branches with multiple conditions
+    # Only returns the fields requested by the client
+    searchBranches(filter: BranchFilter, pagination: PaginationInput, sort: SortInput): BranchSearchResult
+}
+
+# Branch entity type
+type Branch {
+    id: ID!
+    name: String
+    address: String
+    phone: String
+    manager: String
+    region: String
+}
+
+# Input type for branch filtering
+input BranchFilter {
+    name: String
+    region: String
+    manager: String
+    address: String
+    phone: String
+    # Support for partial matching
+    nameContains: String
+    addressContains: String
+    managerContains: String
+}
+
+# Input type for pagination
+input PaginationInput {
+    page: Int = 1
+    size: Int = 10
+    maxSize: Int = 100
+}
+
+# Input type for sorting
+input SortInput {
+    field: String = "name"
+    direction: SortDirection = ASC
+}
+
+# Sort direction enum
+enum SortDirection {
+    ASC
+    DESC
+}
+
+# Result type for branch search
+type BranchSearchResult {
+    branches: [Branch!]!
+    totalCount: Int!
+    page: Int!
+    size: Int!
+    totalPages: Int!
+    hasNext: Boolean!
+    hasPrevious: Boolean!
+}
+
+# Error types
+interface Error {
+    message: String!
+}
+
+type ValidationError implements Error {
+    message: String!
+    field: String!
+    value: String
+}
+
+type NotFoundError implements Error {
+    message: String!
+    resourceId: String!
+}
+
+type DatabaseError implements Error {
+    message: String!
+    operation: String!
+}
+
+# Note: Union types are removed for simplicity
+# Error handling is done through GraphQL's built-in error system

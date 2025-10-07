@@ -1,0 +1,360 @@
+{
+  "requests": [
+    {
+      "name": "Get Branch by ID - Basic",
+      "description": "Query single branch with minimal fields",
+      "endpoint": "http://localhost:8080/api/v1/graphql",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "query { branchInfo(id: \"b1\") { name manager } }"
+      },
+      "expectedResponse": {
+        "data": {
+          "branchInfo": {
+            "name": "Chi nhánh Hà Nội",
+            "manager": "Nguyễn Văn A"
+          }
+        }
+      }
+    },
+    {
+      "name": "Get Branch by ID - All Fields",
+      "description": "Query single branch with all available fields",
+      "endpoint": "http://localhost:8080/api/v1/graphql",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "query { branchInfo(id: \"b1\") { id name address phone manager region } }"
+      },
+      "expectedResponse": {
+        "data": {
+          "branchInfo": {
+            "id": "b1",
+            "name": "Chi nhánh Hà Nội",
+            "address": "123 Đường ABC, Quận 1, Hà Nội",
+            "phone": "024-1234-5678",
+            "manager": "Nguyễn Văn A",
+            "region": "Miền Bắc"
+          }
+        }
+      }
+    },
+    {
+      "name": "Search Branches - Region Filter",
+      "description": "Search branches by region with pagination info",
+      "endpoint": "http://localhost:8080/api/v1/graphql",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "query { searchBranches(filter: { region: \"Miền Bắc\" }) { branches { id name manager } totalCount } }"
+      },
+      "expectedResponse": {
+        "data": {
+          "searchBranches": {
+            "branches": [
+              {
+                "id": "b1",
+                "name": "Chi nhánh Hà Nội",
+                "manager": "Nguyễn Văn A"
+              },
+              {
+                "id": "b3",
+                "name": "Chi nhánh Hải Phòng",
+                "manager": "Lê Văn C"
+              }
+            ],
+            "totalCount": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "Search Branches - Name Contains",
+      "description": "Search branches with partial name match",
+      "endpoint": "http://localhost:8080/api/v1/graphql",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "query { searchBranches(filter: { nameContains: \"Hà Nội\" }) { branches { id name address manager } totalCount } }"
+      },
+      "expectedResponse": {
+        "data": {
+          "searchBranches": {
+            "branches": [
+              {
+                "id": "b1",
+                "name": "Chi nhánh Hà Nội",
+                "address": "123 Đường ABC, Quận 1, Hà Nội",
+                "manager": "Nguyễn Văn A"
+              }
+            ],
+            "totalCount": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "Search Branches - Pagination",
+      "description": "Search branches with pagination parameters",
+      "endpoint": "http://localhost:8080/api/v1/graphql",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "query { searchBranches(pagination: { page: 1, size: 2 }) { branches { id name } totalCount page size totalPages hasNext hasPrevious } }"
+      },
+      "expectedResponse": {
+        "data": {
+          "searchBranches": {
+            "branches": [
+              {
+                "id": "b1",
+                "name": "Chi nhánh Hà Nội"
+              },
+              {
+                "id": "b2",
+                "name": "Chi nhánh TP.HCM"
+              }
+            ],
+            "totalCount": 5,
+            "page": 1,
+            "size": 2,
+            "totalPages": 3,
+            "hasNext": true,
+            "hasPrevious": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Search Branches - Sorting",
+      "description": "Search branches with sorting by name",
+      "endpoint": "http://localhost:8080/api/v1/graphql",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "query { searchBranches(sort: { field: \"name\", direction: ASC }) { branches { id name region } } }"
+      },
+      "expectedResponse": {
+        "data": {
+          "searchBranches": {
+            "branches": [
+              {
+                "id": "b1",
+                "name": "Chi nhánh Hà Nội",
+                "region": "Miền Bắc"
+              },
+              {
+                "id": "b3",
+                "name": "Chi nhánh Hải Phòng",
+                "region": "Miền Bắc"
+              },
+              {
+                "id": "b2",
+                "name": "Chi nhánh TP.HCM",
+                "region": "Miền Nam"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Complex Search - Multiple Filters",
+      "description": "Search with multiple filters, pagination, and sorting",
+      "endpoint": "http://localhost:8080/api/v1/graphql",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "query { searchBranches(filter: { region: \"Miền Bắc\", managerContains: \"Nguyễn\" }, pagination: { page: 1, size: 10 }, sort: { field: \"name\", direction: ASC }) { branches { id name address phone manager region } totalCount page size totalPages hasNext hasPrevious } }"
+      },
+      "expectedResponse": {
+        "data": {
+          "searchBranches": {
+            "branches": [
+              {
+                "id": "b1",
+                "name": "Chi nhánh Hà Nội",
+                "address": "123 Đường ABC, Quận 1, Hà Nội",
+                "phone": "024-1234-5678",
+                "manager": "Nguyễn Văn A",
+                "region": "Miền Bắc"
+              }
+            ],
+            "totalCount": 1,
+            "page": 1,
+            "size": 10,
+            "totalPages": 1,
+            "hasNext": false,
+            "hasPrevious": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Error - Branch Not Found",
+      "description": "Query non-existent branch to test error handling",
+      "endpoint": "http://localhost:8080/api/v1/graphql",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "query { branchInfo(id: \"nonexistent\") { name } }"
+      },
+      "expectedResponse": {
+        "errors": [
+          {
+            "message": "Branch not found with ID: nonexistent",
+            "locations": [
+              {
+                "line": 1,
+                "column": 9
+              }
+            ],
+            "path": [
+              "branchInfo"
+            ],
+            "extensions": {
+              "classification": "DataFetchingException"
+            }
+          }
+        ],
+        "data": {
+          "branchInfo": null
+        }
+      }
+    },
+    {
+      "name": "Error - Invalid ID",
+      "description": "Query with empty ID to test validation",
+      "endpoint": "http://localhost:8080/api/v1/graphql",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "query { branchInfo(id: \"\") { name } }"
+      },
+      "expectedResponse": {
+        "errors": [
+          {
+            "message": "Branch ID cannot be null or empty",
+            "locations": [
+              {
+                "line": 1,
+                "column": 9
+              }
+            ],
+            "path": [
+              "branchInfo"
+            ],
+            "extensions": {
+              "classification": "ValidationError"
+            }
+          }
+        ],
+        "data": {
+          "branchInfo": null
+        }
+      }
+    },
+    {
+      "name": "Variables Example",
+      "description": "Query using GraphQL variables",
+      "endpoint": "http://localhost:8080/api/v1/graphql",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "query GetBranch($id: ID!) { branchInfo(id: $id) { name manager } }",
+        "variables": {
+          "id": "b1"
+        }
+      },
+      "expectedResponse": {
+        "data": {
+          "branchInfo": {
+            "name": "Chi nhánh Hà Nội",
+            "manager": "Nguyễn Văn A"
+          }
+        }
+      }
+    }
+  ],
+  "testData": {
+    "description": "MongoDB test data to insert before testing",
+    "collection": "branch",
+    "documents": [
+      {
+        "_id": "b1",
+        "name": "Chi nhánh Hà Nội",
+        "address": "123 Đường ABC, Quận 1, Hà Nội",
+        "phone": "024-1234-5678",
+        "manager": "Nguyễn Văn A",
+        "region": "Miền Bắc"
+      },
+      {
+        "_id": "b2",
+        "name": "Chi nhánh TP.HCM",
+        "address": "456 Đường XYZ, Quận 3, TP.HCM",
+        "phone": "028-9876-5432",
+        "manager": "Trần Thị B",
+        "region": "Miền Nam"
+      },
+      {
+        "_id": "b3",
+        "name": "Chi nhánh Hải Phòng",
+        "address": "789 Đường DEF, Quận Hồng Bàng, Hải Phòng",
+        "phone": "031-5555-1234",
+        "manager": "Lê Văn C",
+        "region": "Miền Bắc"
+      },
+      {
+        "_id": "b4",
+        "name": "Chi nhánh Đà Nẵng",
+        "address": "321 Đường GHI, Quận Hải Châu, Đà Nẵng",
+        "phone": "0236-7777-8888",
+        "manager": "Phạm Thị D",
+        "region": "Miền Trung"
+      },
+      {
+        "_id": "b5",
+        "name": "Chi nhánh Cần Thơ",
+        "address": "654 Đường JKL, Quận Ninh Kiều, Cần Thơ",
+        "phone": "0292-9999-0000",
+        "manager": "Hoàng Văn E",
+        "region": "Miền Nam"
+      }
+    ]
+  },
+  "curlExamples": [
+    {
+      "name": "Basic Query",
+      "command": "curl -X POST http://localhost:8080/api/v1/graphql -H \"Content-Type: application/json\" -d '{\"query\": \"query { branchInfo(id: \\\"b1\\\") { name manager } }\"}'"
+    },
+    {
+      "name": "Search Query",
+      "command": "curl -X POST http://localhost:8080/api/v1/graphql -H \"Content-Type: application/json\" -d '{\"query\": \"query { searchBranches(filter: { region: \\\"Miền Bắc\\\" }) { branches { id name } totalCount } }\"}'"
+    },
+    {
+      "name": "With Variables",
+      "command": "curl -X POST http://localhost:8080/api/v1/graphql -H \"Content-Type: application/json\" -d '{\"query\": \"query GetBranch($id: ID!) { branchInfo(id: $id) { name } }\", \"variables\": {\"id\": \"b1\"}}'"
+    }
+  ]
+}
