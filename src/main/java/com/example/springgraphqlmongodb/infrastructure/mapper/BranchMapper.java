@@ -8,43 +8,79 @@ import com.example.springgraphqlmongodb.model.dto.BranchSearchResult;
 import com.example.springgraphqlmongodb.model.dto.PaginationInput;
 import com.example.springgraphqlmongodb.model.dto.SortInput;
 import com.example.springgraphqlmongodb.domain.specification.BranchSpecification;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.factory.Mappers;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Component;
 
 /**
- * MapStruct mapper for converting between DTOs and domain objects
+ * Regular mapper for converting between DTOs and domain objects
  */
-@Mapper
-public interface BranchMapper {
-    
-    BranchMapper INSTANCE = Mappers.getMapper(BranchMapper.class);
+@Component
+public class BranchMapper {
     
     /**
      * Convert domain aggregate to MongoDB entity
      */
-    @Mapping(target = "id", source = "id.value")
-    Branch toEntity(BranchAggregate aggregate);
+    public Branch toEntity(BranchAggregate aggregate) {
+        if (aggregate == null) {
+            return null;
+        }
+        
+        Branch entity = new Branch();
+        entity.setId(aggregate.getId().getValue());
+        entity.setName(aggregate.getName());
+        entity.setAddress(aggregate.getAddress());
+        entity.setPhone(aggregate.getPhone());
+        entity.setManager(aggregate.getManager());
+        entity.setRegion(aggregate.getRegion());
+        
+        return entity;
+    }
     
     /**
      * Convert MongoDB entity to domain aggregate
      */
-    @Mapping(target = "id", expression = "java(new BranchId(entity.getId()))")
-    BranchAggregate toAggregate(Branch entity);
+    public BranchAggregate toAggregate(Branch entity) {
+        if (entity == null) {
+            return null;
+        }
+        
+        return BranchAggregate.builder()
+                .id(new BranchId(entity.getId()))
+                .name(entity.getName())
+                .address(entity.getAddress())
+                .phone(entity.getPhone())
+                .manager(entity.getManager())
+                .region(entity.getRegion())
+                .build();
+    }
     
     /**
      * Convert filter DTO to domain specification
      */
-    BranchSpecification toSpecification(BranchFilter filter);
+    public BranchSpecification toSpecification(BranchFilter filter) {
+        if (filter == null) {
+            return new BranchSpecification();
+        }
+        
+        return BranchSpecification.builder()
+                .name(filter.getName())
+                .region(filter.getRegion())
+                .manager(filter.getManager())
+                .address(filter.getAddress())
+                .phone(filter.getPhone())
+                .nameContains(filter.getNameContains())
+                .addressContains(filter.getAddressContains())
+                .managerContains(filter.getManagerContains())
+                .build();
+    }
     
     /**
      * Convert pagination DTO to Spring Pageable
      */
-    default Pageable toPageable(PaginationInput pagination, SortInput sort) {
+    public Pageable toPageable(PaginationInput pagination, SortInput sort) {
         if (pagination == null) {
             pagination = new PaginationInput();
         }
@@ -65,7 +101,11 @@ public interface BranchMapper {
     /**
      * Convert Spring Page to search result DTO
      */
-    default BranchSearchResult toSearchResult(Page<BranchAggregate> page) {
+    public BranchSearchResult toSearchResult(Page<BranchAggregate> page) {
+        if (page == null) {
+            return new BranchSearchResult();
+        }
+        
         BranchSearchResult result = new BranchSearchResult();
         result.setBranches(page.getContent().stream()
             .map(this::toEntity)
